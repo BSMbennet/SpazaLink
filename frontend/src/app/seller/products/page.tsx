@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { addProduct, setProductActive, updateProduct } from '@/app/actions/seller';
 import { DeleteProductButton } from './delete-product-button';
 import { createClient } from '@/lib/supabase/server';
-import { signedR2ObjectUrl } from '@/lib/r2';
+import { photoUrlOrNull } from '@/lib/r2';
 
 type PageProps = { searchParams: Promise<{ message?: string }> };
 
@@ -26,7 +26,7 @@ export default async function SellerProductsPage({ searchParams }: PageProps) {
 
   const productsWithPhotos = await Promise.all((products ?? []).map(async product => ({
     ...product,
-    photoUrl: product.photo_path ? await signedR2ObjectUrl(product.photo_path) : null,
+    photoUrl: await photoUrlOrNull(product.photo_path),
   })));
 
   return (

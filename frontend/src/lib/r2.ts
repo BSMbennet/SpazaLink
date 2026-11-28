@@ -51,6 +51,20 @@ export async function signedR2ObjectUrl(key: string, expiresIn = 3600): Promise<
   });
 }
 
+/**
+ * For photos shown on a page. A photo is optional, so a storage problem must never stop the
+ * page from loading: this returns null and the page shows its placeholder instead.
+ */
+export async function photoUrlOrNull(key: string | null | undefined): Promise<string | null> {
+  if (!key) return null;
+  try {
+    return await signedR2ObjectUrl(key);
+  } catch (error) {
+    console.warn('Photo preview unavailable:', error instanceof Error ? error.message : 'unknown error');
+    return null;
+  }
+}
+
 export async function deleteR2Object(key: string): Promise<void> {
   await client().send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
 }

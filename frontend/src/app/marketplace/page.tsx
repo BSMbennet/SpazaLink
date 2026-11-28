@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { AddToCartButton } from '@/components/add-to-cart-button';
 import { Icon } from '@/components/icon';
 import { createClient } from '@/lib/supabase/server';
-import { signedR2ObjectUrl } from '@/lib/r2';
+import { photoUrlOrNull } from '@/lib/r2';
 
 type PageProps = {
   searchParams: Promise<{ search?: string; area?: string; category?: string }>;
@@ -34,8 +34,8 @@ export default async function MarketplacePage({ searchParams }: PageProps) {
     return {
       ...product,
       shop,
-      photoUrl: product.photo_path ? await signedR2ObjectUrl(product.photo_path) : null,
-      shopPhotoUrl: shop?.photo_path ? await signedR2ObjectUrl(shop.photo_path) : null,
+      photoUrl: await photoUrlOrNull(product.photo_path),
+      shopPhotoUrl: await photoUrlOrNull(shop?.photo_path),
     };
   }));
 

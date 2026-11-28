@@ -21,7 +21,8 @@ test('R2 is the storage provider and uses private signed reads', () => {
   assert.ok(r2.includes('private, max-age=3600'));
   assert.ok(sellerActions.includes('uploadR2Object'));
   assert.ok(adminActions.includes('uploadR2Object'));
-  assert.ok(marketplace.includes('signedR2ObjectUrl'));
+  assert.ok(marketplace.includes('photoUrlOrNull'));
+  assert.ok(r2.includes('return await signedR2ObjectUrl(key)'));
   assert.ok(!sellerActions.includes('supabase.storage'));
   assert.ok(!adminActions.includes('supabase.storage'));
 });

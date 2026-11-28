@@ -1,6 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
+import { appOrigin } from '@/lib/app-origin';
 import { createClient } from '@/lib/supabase/server';
 
 function messageUrl(path: string, message: string) {
@@ -20,7 +21,7 @@ export async function signUp(formData: FormData) {
   }
   if (!['buyer', 'seller', 'agent'].includes(requestedRole)) redirect(messageUrl('/sign-up', 'Choose a valid account type.'));
   const supabase = await createClient();
-  const origin = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+  const origin = appOrigin();
   const { error } = await supabase.auth.signUp({
     email, password,
     options: {
@@ -66,7 +67,7 @@ export async function requestPasswordReset(formData: FormData) {
     redirect(messageUrl('/forgot-password', 'Enter a valid email address.'));
   }
   const supabase = await createClient();
-  const origin = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+  const origin = appOrigin();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${origin}/auth/callback?next=/reset-password`,
   });

@@ -7,7 +7,7 @@ const ordersAction = readFileSync(new URL('../src/app/actions/orders.ts', import
 const sellerShop = readFileSync(new URL('../src/app/seller/shop/page.tsx', import.meta.url), 'utf8');
 const sellerAction = readFileSync(new URL('../src/app/actions/seller.ts', import.meta.url), 'utf8');
 const sellerOrders = readFileSync(new URL('../src/app/seller/orders/page.tsx', import.meta.url), 'utf8');
-const migration = readFileSync(new URL('../../supabase/migrations/20261126175600_pilot_cash_collection_zero_fee.sql', import.meta.url), 'utf8');
+const migration = readFileSync(new URL('../../supabase/migrations/20261126180323_pilot_cash_collection_zero_fee.sql', import.meta.url), 'utf8');
 
 test('buyer checkout offers cash on collection only', () => {
   assert.match(cart, /Pilot orders are for collection from the shop only/);
