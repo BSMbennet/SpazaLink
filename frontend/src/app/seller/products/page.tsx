@@ -4,6 +4,8 @@ import { addProduct, setProductActive, updateProduct } from '@/app/actions/selle
 import { DeleteProductButton } from './delete-product-button';
 import { createClient } from '@/lib/supabase/server';
 import { photoUrlOrNull } from '@/lib/r2';
+import { PhotoInput } from '@/components/photo-input';
+import { SubmitButton } from '@/components/submit-button';
 
 type PageProps = { searchParams: Promise<{ message?: string }> };
 
@@ -40,12 +42,12 @@ export default async function SellerProductsPage({ searchParams }: PageProps) {
           <label>Product name<input name="name" required minLength={2} maxLength={120}/></label>
           <label>Description<input name="description" maxLength={500}/></label>
           <label>Category<select name="categoryId" defaultValue=""><option value="">Other / not specified</option>{(categories ?? []).map(category => <option key={category.id} value={category.id}>{category.name_en}</option>)}</select></label>
-          <label>Product photo (JPG, PNG or WebP; max 2 MB)<input name="productPhoto" type="file" accept="image/jpeg,image/png,image/webp"/></label>
+          <label>Product photo (JPG, PNG or WebP)<PhotoInput name="productPhoto"/></label>
           <div className="form-grid">
             <label>Price (R)<input name="price" type="number" min="0" max="99999999.99" step="0.01" required/></label>
             <label>Stock quantity<input name="stockQuantity" type="number" min="0" max="1000000" step="1" defaultValue="0" required/></label>
           </div>
-          <button className="button button-primary" type="submit">Add product</button>
+          <SubmitButton pendingText="Adding product…">Add product</SubmitButton>
         </form>
       </section>
       <section className="dashboard-grid seller-product-grid">
@@ -58,12 +60,12 @@ export default async function SellerProductsPage({ searchParams }: PageProps) {
               <label>Product name<input name="name" required minLength={2} maxLength={120} defaultValue={product.name}/></label>
               <label>Description<input name="description" maxLength={500} defaultValue={product.description ?? ''}/></label>
               <label>Category<select name="categoryId" defaultValue={product.category_id ?? ''}><option value="">Other / not specified</option>{(categories ?? []).map(category => <option key={category.id} value={category.id}>{category.name_en}</option>)}</select></label>
-              <label>Replace photo (optional)<input name="productPhoto" type="file" accept="image/jpeg,image/png,image/webp"/></label>
+              <label>Replace photo (optional)<PhotoInput name="productPhoto"/></label>
               <div className="form-grid">
                 <label>Price (R)<input name="price" type="number" min="0" max="99999999.99" step="0.01" required defaultValue={product.price}/></label>
                 <label>Stock<input name="stockQuantity" type="number" min="0" max="1000000" step="1" required defaultValue={product.stock_quantity}/></label>
               </div>
-              <button className="button button-primary" type="submit">Save product</button>
+              <SubmitButton pendingText="Saving…">Save product</SubmitButton>
             </form>
             <div className="product-actions">
               <form action={setProductActive}><input type="hidden" name="productId" value={product.id}/><input type="hidden" name="active" value={product.is_active ? 'false' : 'true'}/><button className="button button-secondary" type="submit">{product.is_active ? 'Pause listing' : 'Resume listing'}</button></form>

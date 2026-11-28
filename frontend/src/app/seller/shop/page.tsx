@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation';
 import { saveShop } from '@/app/actions/seller';
 import { createClient } from '@/lib/supabase/server';
 import { photoUrlOrNull } from '@/lib/r2';
+import { PhotoInput } from '@/components/photo-input';
+import { SubmitButton } from '@/components/submit-button';
 
 type PageProps = { searchParams: Promise<{ message?: string }> };
 const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -42,7 +44,7 @@ export default async function SellerShopPage({ searchParams }: PageProps) {
           <div className="shop-form-section"><h2>Basic information</h2><p>Help customers recognise your business and get in touch.</p>
             <label className="shop-field"><span>Shop name</span><input name="name" required minLength={2} maxLength={100} defaultValue={shop?.name ?? ""}/></label>
             <label className="shop-field"><span>About your shop</span><textarea name="description" rows={3} maxLength={500} defaultValue={shop?.description ?? ""}/></label>
-            <label className="shop-field"><span>Shop photo <small>JPG, PNG or WebP · max 2 MB</small></span><input name="shopPhoto" type="file" accept="image/jpeg,image/png,image/webp"/></label>
+            <label className="shop-field"><span>Shop photo <small>JPG, PNG or WebP</small></span><PhotoInput name="shopPhoto"/></label>
           </div>
           <div className="shop-form-section"><h2>Contact and location</h2><p>Share where customers can collect their orders.</p>
             <label className="shop-field"><span>Contact phone</span><input name="phone" type="tel" maxLength={30} defaultValue={shop?.phone ?? ""} autoComplete="tel"/></label>
@@ -65,7 +67,7 @@ export default async function SellerShopPage({ searchParams }: PageProps) {
               </div>;
             })}
           </fieldset>
-          <button className="button button-primary" type="submit">Save shop details</button>
+          <SubmitButton pendingText="Saving…">Save shop details</SubmitButton>
         </form>
       </section>
       <p className="muted-small food-safety-note">Sellers are responsible for the safety and lawful handling of any food they list on SpazaLink.</p>

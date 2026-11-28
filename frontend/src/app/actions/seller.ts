@@ -29,7 +29,8 @@ async function uploadSellerImage(
   try {
     await uploadR2Object(path, file, { optimiseImage: true });
     return path;
-  } catch {
+  } catch (error) {
+    console.error('Photo upload failed:', error instanceof Error ? error.message : 'unknown error');
     return null;
   }
 }
@@ -103,7 +104,7 @@ export async function saveShop(formData: FormData) {
 
   if (photoFile) {
     const photoPath = await uploadSellerImage(userId, photoFile, 'shops');
-    if (!photoPath) message('/seller/shop', 'Photo upload failed. Use a JPG, PNG or WebP image smaller than 2 MB.');
+    if (!photoPath) message('/seller/shop', 'Shop details were saved, but the photo could not be uploaded. Try again later.');
     const { error: photoError } = await supabase.from('shops').update({ photo_path: photoPath }).eq('id', shopId).eq('owner_id', userId);
     if (photoError) message('/seller/shop', 'Shop details were saved, but the shop photo could not be attached.');
   }
@@ -135,7 +136,7 @@ export async function addProduct(formData: FormData) {
   }
 
   const photoPath = photoFile ? await uploadSellerImage(userId, photoFile, 'products') : null;
-  if (photoFile && !photoPath) message('/seller/products', 'Photo upload failed. Use a JPG, PNG or WebP image smaller than 2 MB.');
+  if (photoFile && !photoPath) message('/seller/products', 'The photo could not be uploaded, so the product was not saved. Try again, or add it without a photo.');
   const { error } = await supabase.from('products').insert({
     shop_id: shop.id, name, description: description || null, price,
     stock_quantity: stockQuantity, category_id: categoryId, photo_path: photoPath,
@@ -173,7 +174,7 @@ export async function updateProduct(formData: FormData) {
   };
   if (photoFile) {
     const photoPath = await uploadSellerImage(userId, photoFile, 'products');
-    if (!photoPath) message('/seller/products', 'Photo upload failed. Use a JPG, PNG or WebP image smaller than 2 MB.');
+    if (!photoPath) message('/seller/products', 'The photo could not be uploaded, so your changes were not saved. Try again, or save without a new photo.');
     updates.photo_path = photoPath;
   }
   const { error } = await supabase.from('products').update(updates).eq('id', productId).eq('shop_id', shop.id);
