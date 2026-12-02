@@ -337,7 +337,6 @@ img { max-width: 100%; }
   .dashboard-welcome { flex-direction: column; align-items: flex-start; gap: 18px; padding: 32px 0 22px; }
   .dashboard-grid { grid-template-columns: 1fr; }
   .feature-card { padding: 20px; }
-  .dashboard-card-actions { width: 100%; }
 }
 
 @media (max-width: 560px) {
