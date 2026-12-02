@@ -51,3 +51,13 @@ test('the seller frame is limited to approved sellers and used for the dashboard
   assert.match(read('app/dashboard/page.tsx'), /isSeller\) return <SellerShell><SellerDashboard/);
   assert.match(read('app/seller/layout.tsx'), /SellerShell/);
 });
+
+test('the warm theme applies to every page, not only the seller frame', () => {
+  const read = path => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
+  const layout = read('app/layout.tsx');
+  assert.ok(layout.indexOf("./globals.css") < layout.indexOf("./theme.css"), 'theme loads after globals so it wins');
+  const css = read('app/theme.css');
+  assert.match(css, /^:root, \.seller-app \{/m);
+  assert.match(css, /^body::before \{ display: none; \}/m);
+  assert.doesNotMatch(css, /body:has\(\.seller-app\)::before/);
+});

@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import '@/app/seller-theme.css';
 import { Icon } from '@/components/icon';
 import { SellerNav } from '@/components/seller/seller-nav';
 import { getSellerContext } from '@/lib/seller-context';

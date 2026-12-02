@@ -1,16 +1,16 @@
 /* ==========================================================================
-   Seller app theme
-   A warm, light, card-based look for shop owners: cream page, white cards,
-   rust-orange actions, round buttons and a bottom menu. It only applies inside
-   .seller-app, so the buyer pages keep the navy grid theme.
+   SpazaLink theme (all pages, all users)
+   A warm, light, card-based look: cream page, white cards, rust-orange
+   actions and round buttons. Shop owners also get an app frame (.seller-app)
+   with a bottom menu. Loaded after globals.css, so these rules win.
    System fonts only, big touch targets, no images: made for cheap phones.
    ========================================================================== */
 
-html:has(.seller-app), body:has(.seller-app) { background: #f4efe7; color: #1e1a17; }
-body:has(.seller-app)::before { display: none; }
+html, body { background: #f4efe7; color: #1e1a17; }
+body::before { display: none; }
 body:has(.seller-app) .site-header { display: none; }
 
-.seller-app {
+:root, .seller-app {
   color-scheme: light;
   --sa-accent: #b84e18;
   --sa-accent-hover: #9a3f12;
@@ -48,13 +48,11 @@ body:has(.seller-app) .site-header { display: none; }
   --ink: var(--text);
   --white: var(--surface);
 
-  min-height: 100vh;
-  background: linear-gradient(180deg, #f9f5ee 0%, var(--sa-cream) 40%);
-  color: var(--text);
 }
+.seller-app { min-height: 100vh; background: linear-gradient(180deg, #f9f5ee 0%, var(--sa-cream) 40%); color: var(--text); }
 
 /* Cards that other pages already use follow the same warm colours. */
-.seller-app :is(.product-card, .step, .auth-card, .feature-card, .cart-lines, .order-card, .empty-state, .market-filter-form, .shop-status-panel, .dashboard-help, .loading-state) {
+:is(.product-card, .step, .auth-card, .feature-card, .cart-lines, .order-card, .empty-state, .market-filter-form, .shop-status-panel, .dashboard-help, .loading-state) {
   --brand: var(--sa-accent);
   --brand-hover: var(--sa-accent-hover);
   --brand-soft: var(--sa-accent-soft);
@@ -66,20 +64,30 @@ body:has(.seller-app) .site-header { display: none; }
   border-radius: 22px;
   box-shadow: var(--sa-shadow);
 }
-.seller-app .market-filter-form, .seller-app .dashboard-help { background-color: #ffffff; }
+.market-filter-form, .dashboard-help { background-color: #ffffff; }
+.sell-band { background: var(--sa-accent); color: #fff; }
+.sell-band .button { background: #fff; color: var(--sa-accent-hover); }
 
 .seller-app .page-shell { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
-.seller-app .section-heading { padding: 18px 0 12px; }
-.seller-app .section-heading h1 { font-size: clamp(1.9rem, 7vw, 2.6rem); }
-.seller-app .section-heading::after { display: none; }
-.seller-app .eyebrow { color: var(--muted); font-weight: 700; }
-.seller-app .button { border-radius: 999px; min-height: 52px; box-shadow: none; }
-.seller-app .button-primary { background: var(--sa-accent); color: #fff; }
-.seller-app .button-primary:hover { background: var(--sa-accent-hover); }
-.seller-app .button-secondary { background: #fff; border: 2px solid var(--line); color: var(--text); }
-.seller-app .button-secondary:hover { background: var(--sa-accent-soft); }
-.seller-app .status-pill { background: var(--sa-accent-soft); color: #7a3210; }
-.seller-app input, .seller-app select, .seller-app textarea { border-radius: 16px; }
+.section-heading { padding: 18px 0 12px; }
+.section-heading h1 { font-size: clamp(1.9rem, 7vw, 2.6rem); }
+.section-heading::after { display: none; }
+.eyebrow { color: var(--muted); font-weight: 700; }
+.button { border-radius: 999px; min-height: 52px; box-shadow: none; }
+.button-primary { background: var(--sa-accent); color: #fff; }
+.button-primary:hover { background: var(--sa-accent-hover); }
+.button-secondary { background: #fff; border: 2px solid var(--line); color: var(--text); }
+.button-secondary:hover { background: var(--sa-accent-soft); }
+.status-pill { background: var(--sa-accent-soft); color: #7a3210; }
+:is(input, select, textarea) { border-radius: 16px; }
+
+/* Site header for visitors, buyers and admins */
+.topbar { background: rgb(244 239 231 / 0.92); border-bottom: 1px solid var(--line); }
+.brand-mark { color: var(--text); }
+.brand-mark span { color: var(--sa-accent); }
+.nav-actions a:not(.button):hover { color: var(--sa-accent); }
+.site-nav a:focus-visible, .site-nav-actions a:focus-visible { outline-color: var(--sa-accent); }
+.button-signout { border-color: var(--line); color: var(--text); background: #fff; }
 
 /* --- Top bar --------------------------------------------------------------- */
 
