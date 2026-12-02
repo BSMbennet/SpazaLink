@@ -44,12 +44,19 @@ test('no orders gives zeros and bad dates are skipped', () => {
   assert.deepEqual([stats.todaySales, stats.weekSales, stats.weekEarnings, stats.todayOrders], [0, 0, 0, 0]);
 });
 
-test('the seller frame is limited to approved sellers and used for the dashboard', () => {
+test('every signed-in person gets an app frame by role, and visitors get the site header', () => {
   const read = path => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
-  assert.match(read('lib/seller-context.ts'), /role !== 'seller'\) return null/);
-  assert.match(read('components/seller/seller-shell.tsx'), /if \(!seller\) return <>\{children\}<\/>/);
-  assert.match(read('app/dashboard/page.tsx'), /isSeller\) return <SellerShell><SellerDashboard/);
-  assert.match(read('app/seller/layout.tsx'), /SellerShell/);
+  const context = read('lib/app-context.ts');
+  assert.match(context, /profile\?\.role === 'seller' \|\| profile\?\.role === 'admin'/);
+  assert.match(context, /return app\?\.role === 'seller' \? app : null/);
+  assert.match(read('app/layout.tsx'), /<AppShell>\{children\}<\/AppShell>/);
+  const shell = read('components/app/app-shell.tsx');
+  assert.match(shell, /if \(!app\) return <><SiteHeader \/>\{children\}<\/>/);
+  assert.match(shell, /CartBell/);
+  const nav = read('components/app/app-nav.tsx');
+  assert.match(nav, /href: '\/cart', label: 'Cart'/);
+  assert.match(nav, /href: '\/seller\/orders', label: 'Orders'/);
+  assert.match(read('app/dashboard/page.tsx'), /app\.role === 'seller' \? <SellerDashboard \/> : <BuyerDashboard \/>/);
 });
 
 test('the warm theme applies to every page, not only the seller frame', () => {
@@ -57,9 +64,9 @@ test('the warm theme applies to every page, not only the seller frame', () => {
   const layout = read('app/layout.tsx');
   assert.ok(layout.indexOf("./globals.css") < layout.indexOf("./theme.css"), 'theme loads after globals so it wins');
   const css = read('app/theme.css');
-  assert.match(css, /^:root, \.seller-app \{/m);
-  assert.match(css, /^body::before \{ display: none; \}/m);
-  assert.doesNotMatch(css, /body:has\(\.seller-app\)::before/);
+  const globals = read('app/globals.css');
+  assert.match(globals, /--bg: #f4efe7/);
+  assert.doesNotMatch(globals + css, /0b1424|grid-line|body::before|seller-app/);
 });
 
 test('wrong addresses show a helpful page with ways forward', () => {
