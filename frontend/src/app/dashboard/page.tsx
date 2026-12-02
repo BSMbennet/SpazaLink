@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Icon } from '@/components/icon';
+import { SellerDashboard } from '@/components/seller/seller-dashboard';
+import { SellerShell } from '@/components/seller/seller-shell';
 import { createClient } from '@/lib/supabase/server';
 
 export default async function DashboardPage() {
@@ -15,6 +17,7 @@ export default async function DashboardPage() {
   ]);
   const sellerRequest = roleRequests?.find(request => request.requested_role === 'seller');
   const isSeller = profile?.role === 'seller';
+  if (isSeller) return <SellerShell><SellerDashboard /></SellerShell>;
 
   return (
     <main className="page-shell dashboard-page">

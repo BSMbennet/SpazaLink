@@ -36,7 +36,7 @@ export default async function SellerProductsPage({ searchParams }: PageProps) {
 <section className="section-heading"><p className="eyebrow">{shop.name} · Seller workspace</p><h1>Manage products</h1><p className="muted">Add, edit, pause or remove products. Update stock and prices when they change.</p></section>
       {message && <p className="notice" role="status">{message}</p>}
       {shop.status !== 'active' && <p className="notice">Your shop is {shop.status}. Products can be prepared now but will not appear in the public marketplace until the shop is approved.</p>}
-      <section className="auth-card auth-card-wide">
+      <section className="auth-card auth-card-wide" id="add-product">
         <h2>Add a product</h2>
         <form action={addProduct} className="form-stack" encType="multipart/form-data">
           <label>Product name<input name="name" required minLength={2} maxLength={120}/></label>
