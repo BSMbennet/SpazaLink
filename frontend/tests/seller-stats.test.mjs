@@ -61,3 +61,11 @@ test('the warm theme applies to every page, not only the seller frame', () => {
   assert.match(css, /^body::before \{ display: none; \}/m);
   assert.doesNotMatch(css, /body:has\(\.seller-app\)::before/);
 });
+
+test('wrong addresses show a helpful page with ways forward', () => {
+  const read = path => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
+  const general = read('app/not-found.tsx');
+  assert.match(general, /href="\/"/);
+  assert.match(general, /href="\/marketplace"/);
+  assert.match(read('app/orders/[id]/not-found.tsx'), /href="\/orders"/);
+});
