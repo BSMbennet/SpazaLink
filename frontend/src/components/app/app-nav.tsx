@@ -36,7 +36,7 @@ export function AppNav({ role, newOrders, lowStock, activeOrders }: { role: AppR
         ];
 
   const more: { href: string; label: string }[] = [
-    ...(role === 'seller' ? [{ href: '/marketplace', label: 'Marketplace' }, { href: '/seller/verification', label: 'Verification documents' }] : []),
+    ...(role === 'seller' ? [{ href: '/marketplace', label: 'Marketplace' }, { href: '/seller/credit', label: 'Credit book (mali)' }, { href: '/seller/books', label: 'Books and expenses' }, { href: '/seller/verification', label: 'Verification documents' }] : []),
     { href: '/settings/notifications', label: 'WhatsApp updates' },
     { href: '/privacy', label: 'Privacy notice' },
   ];
