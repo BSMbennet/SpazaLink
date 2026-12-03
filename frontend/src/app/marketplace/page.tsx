@@ -1,5 +1,6 @@
 import { ratingLabel, ratingsByShop } from '@/lib/reviews';
 import Link from 'next/link';
+import { BADGE_EXPLANATION, BADGE_TEXT, showsCheckedBadge } from '@/lib/badge';
 import Image from 'next/image';
 import { AddToCartButton } from '@/components/add-to-cart-button';
 import { Icon } from '@/components/icon';
@@ -19,7 +20,7 @@ export default async function MarketplacePage({ searchParams }: PageProps) {
     : '';
   const supabase = await createClient();
   let productsQuery = supabase.from('products')
-    .select('id,name,description,price,stock_quantity,photo_path,category_id,shops!inner(id,name,area,status,photo_path,offers_collection,offers_delivery,delivery_fee)')
+    .select('id,name,description,price,stock_quantity,photo_path,category_id,shops!inner(id,name,area,status,verification_status,photo_path,offers_collection,offers_delivery,delivery_fee)')
     .eq('is_active', true).eq('shops.status', 'active').gt('stock_quantity', 0)
     .order('created_at', { ascending: false }).limit(60);
   if (search) productsQuery = productsQuery.ilike('name', `%${search}%`);
@@ -66,6 +67,7 @@ export default async function MarketplacePage({ searchParams }: PageProps) {
       : productsWithPhotos.length
         ? <>
           <p className="results-line" aria-live="polite">{productsWithPhotos.length} {productsWithPhotos.length === 1 ? 'product' : 'products'} found</p>
+          <p className="muted-small">✓ {BADGE_TEXT}: {BADGE_EXPLANATION}</p>
           <div className="product-grid">{productsWithPhotos.map((product) => {
             const shop = product.shop;
             const photoUrl = product.photoUrl;
@@ -74,7 +76,8 @@ export default async function MarketplacePage({ searchParams }: PageProps) {
             return <article className="product-card" key={product.id}>
               {photoUrl ? <Image className="market-product-photo" src={photoUrl} alt={product.name} width={640} height={480} unoptimized/> : <div className="product-placeholder" aria-hidden="true">{product.name.slice(0, 1).toUpperCase()}</div>}
               <div className="product-content">
-                <div className="market-shop-line">{shopPhotoUrl && <Image src={shopPhotoUrl} alt="" width={40} height={40} unoptimized/>}<p className="muted-small">{shop?.name}, {shop?.area}{ratingLabel(ratings.get(shop?.id ?? '')) ? ` · ${ratingLabel(ratings.get(shop?.id ?? ''))}` : ''}</p></div>
+                <div className="market-shop-line">{shopPhotoUrl && <Image src={shopPhotoUrl} alt="" width={40} height={40} unoptimized/>}<p className="muted-small">{shop?.name}, {shop?.area}</p></div>
+                {showsCheckedBadge(shop) && <p className="status-pill" title={BADGE_EXPLANATION}>✓ {BADGE_TEXT}</p>}
                 <h2>{product.name}</h2>
                 <p className="price">R {Number(product.price).toFixed(2)}</p>
                 <p className={lowStock ? 'muted-small stock-low' : 'muted-small'}>{lowStock ? `Only ${product.stock_quantity} left` : `${product.stock_quantity} available`}</p>

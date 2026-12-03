@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { placeCashOrder } from '@/app/actions/orders';
 import { useCart } from '@/components/cart-provider';
+import { QUEUE_EVENT, enqueue, isNetworkError } from '@/lib/offline-queue';
 
 export function CartClient() {
   const { items, itemCount, subtotal, setQuantity, removeItem, clear } = useCart();
@@ -23,17 +24,42 @@ export function CartClient() {
     }
     const formData = new FormData(event.currentTarget);
     formData.set('shopId', shop.shop_id);
-    formData.set('items', JSON.stringify(items.map(item => ({ product_id: item.product_id, quantity: item.quantity }))));
-    startTransition(async () => {
-      setMessage('');
-      formData.set('fulfillment', 'collection');
-      const result = await placeCashOrder(formData);
-      if (!result.ok) {
-        setMessage(result.message);
+    const orderItems = items.map(item => ({ product_id: item.product_id, quantity: item.quantity }));
+    const requestId = crypto.randomUUID();
+    formData.set('requestId', requestId);
+    formData.set('items', JSON.stringify(orderItems));
+    formData.set('fulfillment', 'collection');
+
+    // Keep the order on the phone and send it when the network returns.
+    function saveForLater() {
+      const saved = enqueue(window.localStorage, {
+        requestId, shopId: shop.shop_id, shopName: shop.shop_name, items: orderItems,
+        buyerNote: String(formData.get('buyerNote') ?? '').trim().slice(0, 500), createdAt: Date.now(),
+      });
+      if (!saved) {
+        setMessage('There is no network and we could not save your order on this phone. Your cart is kept. Try again when the network returns.');
         return;
       }
       clear();
-      router.push(`/orders/${result.orderId}?placed=1`);
+      setMessage('');
+      window.dispatchEvent(new Event(QUEUE_EVENT));
+    }
+
+    startTransition(async () => {
+      setMessage('');
+      if (!navigator.onLine) { saveForLater(); return; }
+      try {
+        const result = await placeCashOrder(formData);
+        if (!result.ok) {
+          setMessage(result.message);
+          return;
+        }
+        clear();
+        router.push(`/orders/${result.orderId}?placed=1`);
+      } catch (error) {
+        if (isNetworkError(error)) saveForLater();
+        else setMessage('We could not place your order. Please try again.');
+      }
     });
   }
 
