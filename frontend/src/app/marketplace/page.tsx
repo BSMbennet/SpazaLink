@@ -1,3 +1,4 @@
+import { ratingLabel, ratingsByShop } from '@/lib/reviews';
 import Link from 'next/link';
 import { BADGE_EXPLANATION, BADGE_TEXT, showsCheckedBadge } from '@/lib/badge';
 import Image from 'next/image';
@@ -29,6 +30,12 @@ export default async function MarketplacePage({ searchParams }: PageProps) {
     productsQuery,
     supabase.from('categories').select('id,name_en').eq('active', true).order('sort_order'),
   ]);
+
+  const shopIds = [...new Set((products ?? []).map(product => (Array.isArray(product.shops) ? product.shops[0] : product.shops)?.id).filter((id): id is string => Boolean(id)))];
+  const { data: reviewRows } = shopIds.length
+    ? await supabase.from('reviews').select('shop_id,rating').in('shop_id', shopIds)
+    : { data: [] };
+  const ratings = ratingsByShop(reviewRows ?? []);
 
   const productsWithPhotos = await Promise.all((products ?? []).map(async product => {
     const shop = Array.isArray(product.shops) ? product.shops[0] : product.shops;
