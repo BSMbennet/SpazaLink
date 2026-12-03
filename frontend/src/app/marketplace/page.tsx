@@ -1,3 +1,4 @@
+import { ratingLabel, ratingsByShop } from '@/lib/reviews';
 import Link from 'next/link';
 import Image from 'next/image';
 import { AddToCartButton } from '@/components/add-to-cart-button';
@@ -28,6 +29,12 @@ export default async function MarketplacePage({ searchParams }: PageProps) {
     productsQuery,
     supabase.from('categories').select('id,name_en').eq('active', true).order('sort_order'),
   ]);
+
+  const shopIds = [...new Set((products ?? []).map(product => (Array.isArray(product.shops) ? product.shops[0] : product.shops)?.id).filter((id): id is string => Boolean(id)))];
+  const { data: reviewRows } = shopIds.length
+    ? await supabase.from('reviews').select('shop_id,rating').in('shop_id', shopIds)
+    : { data: [] };
+  const ratings = ratingsByShop(reviewRows ?? []);
 
   const productsWithPhotos = await Promise.all((products ?? []).map(async product => {
     const shop = Array.isArray(product.shops) ? product.shops[0] : product.shops;
@@ -67,7 +74,7 @@ export default async function MarketplacePage({ searchParams }: PageProps) {
             return <article className="product-card" key={product.id}>
               {photoUrl ? <Image className="market-product-photo" src={photoUrl} alt={product.name} width={640} height={480} unoptimized/> : <div className="product-placeholder" aria-hidden="true">{product.name.slice(0, 1).toUpperCase()}</div>}
               <div className="product-content">
-                <div className="market-shop-line">{shopPhotoUrl && <Image src={shopPhotoUrl} alt="" width={40} height={40} unoptimized/>}<p className="muted-small">{shop?.name}, {shop?.area}</p></div>
+                <div className="market-shop-line">{shopPhotoUrl && <Image src={shopPhotoUrl} alt="" width={40} height={40} unoptimized/>}<p className="muted-small">{shop?.name}, {shop?.area}{ratingLabel(ratings.get(shop?.id ?? '')) ? ` · ${ratingLabel(ratings.get(shop?.id ?? ''))}` : ''}</p></div>
                 <h2>{product.name}</h2>
                 <p className="price">R {Number(product.price).toFixed(2)}</p>
                 <p className={lowStock ? 'muted-small stock-low' : 'muted-small'}>{lowStock ? `Only ${product.stock_quantity} left` : `${product.stock_quantity} available`}</p>
