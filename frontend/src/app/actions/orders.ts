@@ -6,7 +6,7 @@ import { requestWhatsAppOrderNotice } from '@/lib/whatsapp';
 
 type OrderResult =
   | { ok: true; orderId: string; orderNumber: number; total: number }
-  | { ok: false; message: string };
+  | { ok: false; message: string; retryable?: boolean };
 
 const PILOT_ONLINE_PAYMENTS_ENABLED = false;
 
@@ -16,17 +16,18 @@ export async function placeCashOrder(formData: FormData): Promise<OrderResult> {
   const supabase = await createClient();
   const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
   const userId = claimsData?.claims?.sub;
-  if (claimsError || !userId) return { ok: false, message: 'Please sign in before placing an order.' };
+  if (claimsError || !userId) return { ok: false, message: 'Please sign in before placing an order.', retryable: true };
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', userId).maybeSingle();
   if (profile?.role !== 'buyer') return { ok: false, message: 'A buyer account is required to place an order.' };
 
+  const requestId = String(formData.get('requestId') ?? '');
   const shopId = String(formData.get('shopId') ?? '');
   const fulfillment = String(formData.get('fulfillment') ?? '');
   const buyerNote = String(formData.get('buyerNote') ?? '').trim();
   const rawItems = String(formData.get('items') ?? '');
 
-  if (!uuidPattern.test(shopId) || fulfillment !== 'collection') {
+  if (!uuidPattern.test(requestId) || !uuidPattern.test(shopId) || fulfillment !== 'collection') {
     return { ok: false, message: 'Your checkout details are not valid. Please review your cart.' };
   }
 
@@ -56,7 +57,8 @@ export async function placeCashOrder(formData: FormData): Promise<OrderResult> {
     return { ok: false, message: 'Your cart could not be read. Please refresh and try again.' };
   }
 
-  const { data, error } = await supabase.rpc('create_cash_order', {
+  const { data, error } = await supabase.rpc('create_cash_order_once', {
+    p_request_id: requestId,
     p_shop_id: shopId,
     p_fulfillment: 'collection',
     p_delivery_address: null,
@@ -73,8 +75,9 @@ export async function placeCashOrder(formData: FormData): Promise<OrderResult> {
     return { ok: false, message: 'We could not place your order. Please try again.' };
   }
 
-  const result = data as { order_id: string; order_number: number; total: number };
-  await requestWhatsAppOrderNotice(supabase, result.order_id, 'Order placed — cash payment due');
+  const result = data as { order_id: string; order_number: number; total: number; repeated?: boolean };
+  // A repeated request is a retry of an order we already have: do not notify the seller again.
+  if (!result.repeated) await requestWhatsAppOrderNotice(supabase, result.order_id, 'Order placed — cash payment due');
   revalidatePath('/marketplace');
   revalidatePath('/orders');
   revalidatePath('/seller/orders');
