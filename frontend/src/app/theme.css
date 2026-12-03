@@ -161,3 +161,117 @@ html, body { background: var(--bg); color: var(--text); }
 .ap-card .ap-btn-soft { width: 100%; }
 .ap-row-end { flex-direction: column; align-items: flex-end; gap: 4px; }
 .ap-list li > a > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+
+
+/* ==========================================================================
+   SpazaLink visual direction: Acid Lime + Electric Cobalt
+   Inspired by the supplied colour/art-direction reference. Keep the existing
+   app structure and component behaviour; update the shared visual language.
+   ========================================================================== */
+
+:root {
+  --blue: #273bff;
+  --blue-hover: #1b2bd6;
+  --orange: #d6ff3d;
+  --orange-hover: #c4ed2e;
+  --brand: #273bff;
+  --brand-hover: #1b2bd6;
+  --brand-soft: #e8ebff;
+  --sign: #d6ff3d;
+  --sign-hover: #c4ed2e;
+  --sign-ink: #171b35;
+  --bg: #f5f6ff;
+  --surface: #ffffff;
+  --surface-2: #edf0ff;
+  --text: #171a2e;
+  --muted: #555b76;
+  --line: #dfe3f5;
+  --ring: 0 0 0 3px #ffffff, 0 0 0 6px #273bff;
+  --stripe: linear-gradient(90deg, #273bff 0 50%, #d6ff3d 50% 100%);
+  --shadow-s: 0 2px 8px rgb(31 42 112 / 0.07);
+  --shadow-m: 0 3px 10px rgb(31 42 112 / 0.06), 0 14px 34px rgb(31 42 112 / 0.10);
+}
+
+html, body { background: var(--bg); color: var(--text); }
+.app-frame {
+  background: linear-gradient(180deg, #eef0ff 0%, var(--bg) 38%, #ffffff 100%);
+  color: var(--text);
+}
+.ap-top { background: rgb(245 246 255 / 0.94); }
+.ap-logo, .ap-circle-primary, .ap-btn-primary { background: var(--brand); color: #fff; }
+.ap-badge { background: var(--sign); color: var(--sign-ink); border-color: var(--surface); }
+.ap-nav { background: var(--surface); border-color: var(--line); }
+.ap-nav-item[aria-current="page"], .ap-more[open] > summary {
+  background: var(--brand);
+  color: #fff;
+}
+.ap-nav .ap-badge { background: var(--sign); color: var(--sign-ink); }
+.ap-nav-item[aria-current="page"] .ap-badge { background: var(--sign); color: var(--sign-ink); border-color: var(--brand); }
+.ap-avatar { background: var(--brand-soft); color: var(--brand); }
+.ap-btn-primary:hover { background: var(--brand-hover); }
+.ap-btn-soft { background: var(--sign); color: var(--sign-ink); }
+.ap-btn-soft:hover { background: var(--sign-hover); }
+.ap-bar-fill { background: var(--brand); }
+.ap-icon-bubble { background: var(--brand-soft); color: var(--brand); }
+.ap-warn { background: #f1f5c8; color: #465400; }
+.ap-note { background: #f1f5c8; color: #465400; }
+.ap-note a { color: #273bff; }
+.ap-tag { background: var(--surface-2); color: var(--text); }
+.ap-tag-out { background: var(--danger-soft); color: var(--danger); }
+.ap-chip { background: var(--surface); }
+.ap-chip:hover { border-color: var(--brand); background: var(--brand-soft); }
+.status-pill { background: var(--brand-soft); color: var(--brand); }
+.button { background: var(--sign); color: var(--sign-ink); }
+.button:hover { background: var(--sign-hover); }
+.button-primary { background: var(--brand); color: #fff; }
+.button-primary:hover { background: var(--brand-hover); }
+.button-secondary { border-color: var(--brand); color: var(--brand); background: var(--surface); }
+.button-secondary:hover { background: var(--brand-soft); }
+.sell-band { background: var(--brand); color: #fff; }
+.sell-band .button { background: var(--sign); color: var(--sign-ink); }
+.sell-band .button:hover { background: var(--sign-hover); }
+.section-heading::after { background: var(--stripe); height: 6px; }
+.eyebrow { color: var(--brand); }
+.price, .text-link, .ap-link { color: var(--brand); }
+.product-card, .feature-card, .auth-card, .cart-lines, .order-card, .ap-card {
+  border-color: var(--line);
+  background-color: var(--surface);
+}
+.market-filter-form { background: var(--surface-2); border-color: var(--line); }
+.ap-card, .product-card, .feature-card { box-shadow: var(--shadow-s); }
+.ap-stat strong { color: var(--brand); }
+.ap-title, .section-heading h1, .hero h1, .dashboard-welcome h1 {
+  letter-spacing: -0.045em;
+  font-weight: 900;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--brand); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brand: #8490ff;
+    --brand-hover: #a0a9ff;
+    --brand-soft: #252b58;
+    --sign: #d6ff3d;
+    --sign-hover: #e2ff75;
+    --sign-ink: #171b35;
+    --bg: #101326;
+    --surface: #191e36;
+    --surface-2: #222947;
+    --text: #f3f4ff;
+    --muted: #b2b8d4;
+    --line: #343c61;
+    --ring: 0 0 0 3px #191e36, 0 0 0 6px #8490ff;
+    --stripe: linear-gradient(90deg, #8490ff 0 50%, #d6ff3d 50% 100%);
+    --shadow-s: 0 2px 8px rgb(0 0 0 / 0.22);
+    --shadow-m: 0 3px 10px rgb(0 0 0 / 0.22), 0 14px 34px rgb(0 0 0 / 0.28);
+  }
+  .app-frame { background: linear-gradient(180deg, #191e36 0%, var(--bg) 42%, #101326 100%); }
+  .ap-top { background: rgb(16 19 38 / 0.94); }
+  .ap-nav, .ap-more-sheet { background: var(--surface); border-color: var(--line); }
+  .ap-more-sheet a, .ap-more-sheet button { color: var(--text); }
+  .ap-date, .ap-btn-ghost, .ap-circle, .ap-card, .ap-chip { background: var(--surface); color: var(--text); }
+  .ap-btn-primary, .ap-nav-item[aria-current="page"], .ap-more[open] > summary { color: #fff; }
+  .ap-btn-soft, .ap-note, .ap-warn { background: #38451c; color: #efffa8; }
+  .market-filter-form { background: var(--surface-2); }
+}
