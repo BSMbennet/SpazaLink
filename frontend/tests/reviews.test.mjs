@@ -40,3 +40,8 @@ test('the review action reads shop and buyer from the order, not from the browse
   assert.match(action, /order\.shop_id/);
   assert.match(action, /buyer_id: userId/);
 });
+
+test('marketplace shows the star rating next to the shop name', () => {
+  const page = readFileSync(new URL('../src/app/marketplace/page.tsx', import.meta.url), 'utf8');
+  assert.match(page, /ratingLabel\(ratings\.get\(shop\?\.id/);
+});
