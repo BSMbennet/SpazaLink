@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { addCreditCustomer, addCreditEntry } from '@/app/actions/books';
 import { getSellerContext } from '@/lib/app-context';
-import { balancesByCustomer, formatCents, totalOwed } from '@/lib/books';
+import { balancesByAccount, formatCents, totalOwed } from '@/lib/books';
 import { SubmitButton } from '@/components/submit-button';
 
 type PageProps = { searchParams: Promise<{ message?: string }> };
@@ -22,11 +22,11 @@ export default async function CreditBookPage({ searchParams }: PageProps) {
   if (!app.shop) redirect('/seller/shop?message=Set%20up%20your%20shop%20first.');
 
   const [{ data: customers }, { data: entries }] = await Promise.all([
-    app.supabase.from('credit_customers').select('id,name,phone').eq('shop_id', app.shop.id).order('name'),
-    app.supabase.from('credit_entries').select('customer_id,kind,amount_cents,created_at').eq('shop_id', app.shop.id),
+    app.supabase.from('credit_accounts').select('id,customer_name,customer_phone').eq('shop_id', app.shop.id).order('customer_name'),
+    app.supabase.from('credit_entries').select('account_id,entry_type,amount,credit_accounts!inner(shop_id)').eq('credit_accounts.shop_id', app.shop.id),
   ]);
-  const balances = balancesByCustomer(entries ?? []);
-  const rows = (customers ?? []).map(c => ({ ...c, balance: balances.get(c.id) ?? 0 })).sort((a, b) => b.balance - a.balance);
+  const balances = balancesByAccount(entries ?? []);
+  const rows = (customers ?? []).map(c => ({ id: c.id, name: c.customer_name, phone: c.customer_phone, balance: balances.get(c.id) ?? 0 })).sort((a, b) => b.balance - a.balance);
 
   return (
     <main className="page-shell">

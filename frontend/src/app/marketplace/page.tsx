@@ -76,7 +76,7 @@ export default async function MarketplacePage({ searchParams }: PageProps) {
             return <article className="product-card" key={product.id}>
               {photoUrl ? <Image className="market-product-photo" src={photoUrl} alt={product.name} width={640} height={480} unoptimized/> : <div className="product-placeholder" aria-hidden="true">{product.name.slice(0, 1).toUpperCase()}</div>}
               <div className="product-content">
-                <div className="market-shop-line">{shopPhotoUrl && <Image src={shopPhotoUrl} alt="" width={40} height={40} unoptimized/>}<p className="muted-small">{shop?.name}, {shop?.area}</p></div>
+                <div className="market-shop-line">{shopPhotoUrl && <Image src={shopPhotoUrl} alt="" width={40} height={40} unoptimized/>}<p className="muted-small">{shop?.name}, {shop?.area}{ratingLabel(ratings.get(shop?.id ?? '')) ? ` · ${ratingLabel(ratings.get(shop?.id ?? ''))}` : ''}</p></div>
                 {showsCheckedBadge(shop) && <p className="status-pill" title={BADGE_EXPLANATION}>✓ {BADGE_TEXT}</p>}
                 <h2>{product.name}</h2>
                 <p className="price">R {Number(product.price).toFixed(2)}</p>

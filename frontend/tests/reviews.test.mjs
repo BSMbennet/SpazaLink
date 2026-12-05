@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseRating, summariseRatings, ratingsByShop, ratingLabel } from '../src/lib/reviews.ts';
 
-const sql = readFileSync(new URL('../../supabase/migrations/20261203191000_ratings_and_reviews.sql', import.meta.url), 'utf8');
+const sql = readFileSync(new URL('../../supabase/migrations/20261203191000_protect_review_buyer_identity.sql', import.meta.url), 'utf8');
 const action = readFileSync(new URL('../src/app/actions/reviews.ts', import.meta.url), 'utf8');
 
 test('only whole ratings from 1 to 5 are accepted', () => {
@@ -25,19 +25,23 @@ test('ratings are grouped per shop', () => {
   assert.deepEqual(map.get('b'), { count: 1, average: 1 });
 });
 
-test('database lets only the buyer of a finished order review it, once, without exposing the buyer', () => {
-  assert.match(sql, /order_id uuid not null unique/);
-  assert.match(sql, /enable row level security/);
-  assert.match(sql, /o\.buyer_id = \(select auth\.uid\(\)\)/);
-  assert.match(sql, /o\.status in \('collected', 'delivered'\)/);
-  assert.match(sql, /o\.shop_id = reviews\.shop_id/);
-  const selectGrant = sql.match(/grant select \(([^)]*)\)/)?.[1] ?? '';
+test('the migration hides the buyer identity and changes no policy or data', () => {
+  const code = sql.replace(/--.*$/gm, '');
+  assert.doesNotMatch(code, /create table|create policy|drop policy|insert into|update |delete from/i);
+  const selectGrant = code.match(/grant select \(([^)]*)\)/)?.[1] ?? '';
   assert.doesNotMatch(selectGrant, /buyer_id/);
-  assert.doesNotMatch(sql, /grant (update|delete)/);
+  assert.match(code, /grant insert \(order_id, buyer_id, shop_id, rating, comment\) on public\.reviews to authenticated/);
+  assert.doesNotMatch(code, /grant (update|delete)/);
 });
 
 test('the review action reads shop and buyer from the order, not from the browser', () => {
   assert.match(action, /eq\('buyer_id', userId\)/);
   assert.doesNotMatch(action, /formData\.get\('shopId'\)/);
   assert.match(action, /order\.shop_id/);
+  assert.match(action, /buyer_id: userId/);
+});
+
+test('marketplace shows the star rating next to the shop name', () => {
+  const page = readFileSync(new URL('../src/app/marketplace/page.tsx', import.meta.url), 'utf8');
+  assert.match(page, /ratingLabel\(ratings\.get\(shop\?\.id/);
 });

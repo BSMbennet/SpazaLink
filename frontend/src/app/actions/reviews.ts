@@ -26,7 +26,7 @@ export async function submitReview(formData: FormData): Promise<void> {
   if (!order) redirect('/orders');
   if (order.status !== 'collected' && order.status !== 'delivered') to('You can review an order after you have collected it.');
 
-  const { error } = await supabase.from('reviews').insert({ order_id: order.id, shop_id: order.shop_id, rating, comment: comment || null });
+  const { error } = await supabase.from('reviews').insert({ order_id: order.id, buyer_id: userId, shop_id: order.shop_id, rating, comment: comment || null });
   if (error) to(error.code === '23505' ? 'You already reviewed this order. Thank you!' : 'We could not save your review. Check your network and try again.');
   revalidatePath(`/orders/${orderId}`);
   revalidatePath('/marketplace');
