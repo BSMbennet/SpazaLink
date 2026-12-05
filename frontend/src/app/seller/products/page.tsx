@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
-import { addProduct, setProductActive, updateProduct } from '@/app/actions/seller';
+import { addProduct, markProductSoldOut, setProductActive, updateProduct } from '@/app/actions/seller';
 import { DeleteProductButton } from './delete-product-button';
 import { createClient } from '@/lib/supabase/server';
 import { photoUrlOrNull } from '@/lib/r2';
@@ -69,6 +69,7 @@ export default async function SellerProductsPage({ searchParams }: PageProps) {
             </form>
             <div className="product-actions">
               <form action={setProductActive}><input type="hidden" name="productId" value={product.id}/><input type="hidden" name="active" value={product.is_active ? 'false' : 'true'}/><button className="button button-secondary" type="submit">{product.is_active ? 'Pause listing' : 'Resume listing'}</button></form>
+              {product.stock_quantity > 0 && <form action={markProductSoldOut}><input type="hidden" name="productId" value={product.id}/><button className="button button-secondary" type="submit">Sold out</button></form>}
               <DeleteProductButton productId={product.id}/>
             </div>
           </article>;

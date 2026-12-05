@@ -13,9 +13,10 @@ type Props = {
   deliveryFee: number;
   offersCollection: boolean;
   offersDelivery: boolean;
+  closed?: boolean;
 };
 
-export function AddToCartButton({ productId, productName, price, stock, shopId, shopName, deliveryFee, offersCollection, offersDelivery }: Props) {
+export function AddToCartButton({ productId, productName, price, stock, shopId, shopName, deliveryFee, offersCollection, offersDelivery, closed = false }: Props) {
   const { addItem } = useCart();
   const [message, setMessage] = useState('');
   function add() {
@@ -33,5 +34,5 @@ export function AddToCartButton({ productId, productName, price, stock, shopId, 
     });
     setMessage(added ? 'Added to cart' : 'Your cart already has items from another shop. Finish or clear that cart first.');
   }
-  return <div className="add-cart-control"><button className="button button-primary" type="button" disabled={stock < 1} onClick={add}>Add to cart</button>{message && <p className="muted-small" role="status">{message}</p>}</div>;
+  return <div className="add-cart-control"><button className="button button-primary" type="button" disabled={stock < 1 || closed} onClick={add}>{closed ? 'Shop is closed' : 'Add to cart'}</button>{message && <p className="muted-small" role="status">{message}</p>}</div>;
 }

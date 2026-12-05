@@ -24,5 +24,5 @@ test('badge wording never claims legal registration or food-safety approval', ()
 test('marketplace uses the badge helper and reads verification_status from the database', () => {
   const page = readFileSync(new URL('../src/app/marketplace/page.tsx', import.meta.url), 'utf8');
   assert.match(page, /showsCheckedBadge\(shop\)/);
-  assert.match(page, /status,verification_status,photo_path/);
+  assert.match(page, /status,verification_status,is_open,photo_path/);
 });
