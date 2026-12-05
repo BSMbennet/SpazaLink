@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseRandToCents, formatCents, balancesByCustomer, totalOwed, dailyBooks } from '../src/lib/books.ts';
+import { parseRandToCents, formatCents, balancesByAccount, totalOwed, dailyBooks } from '../src/lib/books.ts';
 
 test('parses rand amounts into cents and rejects unclear input', () => {
   assert.equal(parseRandToCents('12'), 1200);
@@ -15,20 +15,22 @@ test('formats cents as rand', () => {
   assert.equal(formatCents(-500), '-R5.00');
 });
 
-test('credit book balance is credit minus payments, per customer', () => {
-  const balances = balancesByCustomer([
-    { customer_id: 'a', kind: 'credit', amount_cents: 5000 },
-    { customer_id: 'a', kind: 'credit', amount_cents: '2500' },
-    { customer_id: 'a', kind: 'payment', amount_cents: 3000 },
-    { customer_id: 'b', kind: 'credit', amount_cents: 1000 },
-    { customer_id: 'b', kind: 'payment', amount_cents: 1000 },
-    { customer_id: 'c', kind: 'payment', amount_cents: 200 },
-    { customer_id: 'd', kind: 'weird', amount_cents: 999 },
+test('credit book balance is charges minus payments, per customer', () => {
+  const balances = balancesByAccount([
+    { account_id: 'a', entry_type: 'charge', amount: '50.00' },
+    { account_id: 'a', entry_type: 'charge', amount: 25 },
+    { account_id: 'a', entry_type: 'payment', amount: '30.00' },
+    { account_id: 'b', entry_type: 'charge', amount: '10.10' },
+    { account_id: 'b', entry_type: 'payment', amount: '10.10' },
+    { account_id: 'c', entry_type: 'payment', amount: 2 },
+    { account_id: 'd', entry_type: 'adjustment', amount: 9.99 },
+    { account_id: 'e', entry_type: 'charge', amount: 'oops' },
   ]);
   assert.equal(balances.get('a'), 4500);
-  assert.equal(balances.get('b'), 0);
+  assert.equal(balances.get('b'), 0, 'cents are exact: 10.10 - 10.10');
   assert.equal(balances.get('c'), -200);
-  assert.equal(balances.get('d'), 0);
+  assert.equal(balances.get('d'), 0, 'adjustments are left out of totals');
+  assert.equal(balances.has('e'), false);
   assert.equal(totalOwed(balances), 4500, 'overpayments do not reduce what others owe');
 });
 
@@ -42,7 +44,7 @@ test('daily books count only collected or delivered orders and subtract expenses
       { status: 'refunded', total: 99, created_at: '2026-12-02T12:00:00Z' },
       { status: 'collected', total: 10, created_at: '2026-12-01T10:00:00Z' },
     ],
-    [{ amount_cents: 1500, spent_on: '2026-12-02' }, { amount_cents: 300, spent_on: '2026-11-30' }],
+    [{ amount: '15.00', expense_date: '2026-12-02' }, { amount: 3, expense_date: '2026-11-30' }],
   );
   assert.deepEqual(days.map(d => d.key), ['2026-12-02', '2026-12-01', '2026-11-30']);
   assert.deepEqual(days[0], { key: '2026-12-02', sales: 6550, expenses: 1500, profit: 5050 });

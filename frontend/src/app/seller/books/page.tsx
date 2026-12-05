@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { addExpense, deleteExpense } from '@/app/actions/books';
 import { getSellerContext } from '@/lib/app-context';
-import { dailyBooks, formatCents } from '@/lib/books';
+import { EXPENSE_CATEGORIES, dailyBooks, formatCents } from '@/lib/books';
 import { dayKey } from '@/lib/seller-stats';
 import { SubmitButton } from '@/components/submit-button';
 
@@ -18,7 +18,7 @@ export default async function BooksPage({ searchParams }: PageProps) {
   const sinceKey = dayKey(since);
   const [{ data: orders }, { data: expenses }, { data: lowStock }] = await Promise.all([
     app.supabase.from('orders').select('status,total,created_at').eq('shop_id', app.shop.id).gte('created_at', since.toISOString()),
-    app.supabase.from('expenses').select('id,amount_cents,note,spent_on').eq('shop_id', app.shop.id).gte('spent_on', sinceKey).order('spent_on', { ascending: false }),
+    app.supabase.from('expenses').select('id,amount,category,description,expense_date').eq('shop_id', app.shop.id).gte('expense_date', sinceKey).order('expense_date', { ascending: false }),
     app.supabase.from('products').select('id,name,stock_quantity').eq('shop_id', app.shop.id).eq('is_active', true).lte('stock_quantity', 5).order('stock_quantity'),
   ]);
   const days = dailyBooks(orders ?? [], expenses ?? []);
@@ -47,7 +47,8 @@ export default async function BooksPage({ searchParams }: PageProps) {
             <label>Amount (R)<input name="amount" inputMode="decimal" required/></label>
             <label>Date<input name="spentOn" type="date" defaultValue={dayKey(new Date())} required/></label>
           </div>
-          <label>What was it for? (optional)<input name="note" maxLength={200}/></label>
+          <label>What was it for?<select name="category" required defaultValue=""><option value="" disabled>Choose one</option>{EXPENSE_CATEGORIES.map(category => <option key={category} value={category}>{category}</option>)}</select></label>
+          <label>Note (optional)<input name="note" maxLength={200}/></label>
           <SubmitButton pendingText="Saving…">Save expense</SubmitButton>
         </form>
       </section>
@@ -67,7 +68,7 @@ export default async function BooksPage({ searchParams }: PageProps) {
           {(expenses ?? []).map(expense => (
             <form action={deleteExpense} className="feature-card" key={expense.id}>
               <input type="hidden" name="expenseId" value={expense.id}/>
-              <p>{expense.spent_on} · <strong>{formatCents(Number(expense.amount_cents))}</strong>{expense.note ? ` · ${expense.note}` : ''}</p>
+              <p>{expense.expense_date} · <strong>{formatCents(Math.round(Number(expense.amount) * 100))}</strong> · {expense.category}{expense.description ? ` · ${expense.description}` : ''}</p>
               <button className="button button-secondary" type="submit">Remove</button>
             </form>
           ))}
