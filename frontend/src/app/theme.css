@@ -275,3 +275,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
   .ap-btn-soft, .ap-note, .ap-warn { background: #38451c; color: #efffa8; }
   .market-filter-form { background: var(--surface-2); }
 }
+
+/* Seller tools: shop sharing and order alert */
+.share-qr { width: min(240px, 70vw); margin: 12px 0; background: #fff; padding: 8px; border-radius: 12px; line-height: 0; }
+.share-qr svg { width: 100%; height: auto; display: block; }
+.share-link { word-break: break-all; }
+.order-alert-bar { padding: 4px 16px; }
+.order-alert-bar .text-button { min-height: 44px; }
+@media print {
+  header, nav, .order-alert-bar, .shop-form, .shop-status-panel, .seller-shop-photo-wrap, .section-heading, .share-card .button, .share-card p.muted, .app-frame > :not(main) { display: none !important; }
+  .share-card { box-shadow: none !important; border: 0 !important; }
+}

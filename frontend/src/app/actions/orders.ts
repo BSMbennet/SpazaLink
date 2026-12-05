@@ -69,6 +69,7 @@ export async function placeCashOrder(formData: FormData): Promise<OrderResult> {
   if (error || !data) {
     const detail = error?.message ?? '';
     if (detail.includes('INSUFFICIENT_STOCK')) return { ok: false, message: 'Some items have just sold out or the stock changed. Refresh the marketplace and update your cart.' };
+    if (detail.includes('SHOP_CLOSED')) return { ok: false, message: 'This shop is closed right now. Try again later or choose another shop.' };
     if (detail.includes('PRODUCT_NOT_AVAILABLE') || detail.includes('SHOP_NOT_AVAILABLE')) return { ok: false, message: 'This shop or one of its products is no longer available.' };
     if (detail.includes('COLLECTION_NOT_AVAILABLE') || detail.includes('SELLER_DELIVERY_NOT_AVAILABLE')) return { ok: false, message: 'This shop does not offer that fulfilment option.' };
     if (detail.includes('BUYER_ACCOUNT_REQUIRED')) return { ok: false, message: 'Please use a buyer account to place this order.' };

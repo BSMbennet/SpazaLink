@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { AppNav } from '@/components/app/app-nav';
 import { CartBell } from '@/components/app/cart-bell';
 import { OfflineOrderQueue } from '@/components/offline-order-queue';
+import { SellerOrderAlert } from '@/components/seller/order-alert';
 import { Icon } from '@/components/icon';
 import { SiteHeader } from '@/components/site-header';
 import { getAppContext } from '@/lib/app-context';
@@ -40,6 +41,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       {app.role === 'buyer' && <OfflineOrderQueue />}
+      {app.role === 'seller' && app.shop && <SellerOrderAlert />}
       {children}
       <AppNav role={app.role} newOrders={app.newOrders} lowStock={app.lowStock} activeOrders={app.activeOrders} />
     </div>

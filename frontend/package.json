@@ -15,7 +15,9 @@
     "@aws-sdk/s3-request-presigner": "3.1178.0",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.119.2",
+    "@types/qrcode": "^1.5.6",
     "next": "16.4.6",
+    "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "0.35.5"

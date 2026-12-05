@@ -207,3 +207,26 @@ export async function deleteProduct(formData: FormData) {
   if (error) message('/seller/products', 'Product could not be removed.');
   message('/seller/products', 'Product removed from your catalogue.');
 }
+
+/** Open or close the shop. A closed shop cannot receive new orders; the database enforces that. */
+export async function setShopOpen(formData: FormData) {
+  const { supabase, shop } = await sellerContext();
+  if (!shop) redirect('/seller/shop');
+  const open = formData.get('open') === 'true';
+  const { error } = await supabase.from('shops').update({ is_open: open }).eq('id', shop.id);
+  if (error) message('/seller/shop', 'We could not change your shop. Check your network and try again.');
+  message('/seller/shop', open ? 'Your shop is open. Customers can order now.' : 'Your shop is closed. Customers cannot order until you open it again.');
+}
+
+/** One tap: set the stock to zero so the product leaves the marketplace until it is restocked. */
+export async function markProductSoldOut(formData: FormData) {
+  const { supabase, shop } = await sellerContext();
+  if (!shop) redirect('/seller/shop');
+  const productId = String(formData.get('productId') ?? '');
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(productId)) {
+    message('/seller/products', 'Invalid product.');
+  }
+  const { error } = await supabase.from('products').update({ stock_quantity: 0 }).eq('id', productId).eq('shop_id', shop.id);
+  if (error) message('/seller/products', 'We could not mark that product as sold out. Try again.');
+  message('/seller/products', 'Marked as sold out. Change the stock number when you have more.');
+}

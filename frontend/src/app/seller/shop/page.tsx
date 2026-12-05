@@ -1,9 +1,12 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
-import { saveShop } from '@/app/actions/seller';
+import { saveShop, setShopOpen } from '@/app/actions/seller';
 import { createClient } from '@/lib/supabase/server';
 import { photoUrlOrNull } from '@/lib/r2';
+import { appOrigin } from '@/lib/app-origin';
+import { qrSvg } from '@/lib/qr';
+import { shopUrl, whatsappShareHref } from '@/lib/shop-sharing';
 import { PhotoInput } from '@/components/photo-input';
 import { SubmitButton } from '@/components/submit-button';
 
@@ -19,7 +22,7 @@ export default async function SellerShopPage({ searchParams }: PageProps) {
 
   const [{ data: profile }, { data: shop }, { data: requests }] = await Promise.all([
     supabase.from('profiles').select('role').eq('id', userId).maybeSingle(),
-    supabase.from('shops').select('id,name,description,phone,address_text,area,offers_collection,offers_delivery,delivery_fee,status,verification_status,verification_notes,photo_path').eq('owner_id', userId).maybeSingle(),
+    supabase.from('shops').select('id,name,description,phone,address_text,area,offers_collection,offers_delivery,delivery_fee,status,verification_status,verification_notes,photo_path,is_open').eq('owner_id', userId).maybeSingle(),
     supabase.from('role_requests').select('status').eq('user_id', userId).eq('requested_role', 'seller').order('created_at', { ascending: false }).limit(1),
   ]);
 
@@ -33,11 +36,30 @@ export default async function SellerShopPage({ searchParams }: PageProps) {
     : { data: [] };
   const shopPhotoUrl = await photoUrlOrNull(shop?.photo_path);
 
+  const link = shop ? shopUrl(appOrigin(), shop.id) : '';
+  const qr = shop && shop.status === 'active' ? await qrSvg(link) : null;
+
   return (
     <main className="page-shell">
 <section className="section-heading"><p className="eyebrow">Seller workspace</p><h1>{shop ? 'Your shop details' : 'Set up your shop'}</h1><p className="muted">Add the details buyers need to find and collect from your business.</p></section>
       {message && <p className="notice" role="status">{message}</p>}
       {shop && <section className={`shop-status-panel ${shop.status === "active" && shop.verification_status === "approved" ? "shop-status-approved" : ""}`} aria-live="polite"><div><span className="shop-status-label">Shop status</span><strong>{shop.status === "active" ? "Active" : shop.status}</strong></div><div><span className="shop-status-label">Verification</span><strong>{shop.verification_status === "approved" ? "Approved" : shop.verification_status}</strong></div><p>{shop.status === "active" && shop.verification_status === "approved" ? "Your shop is approved and active. Keep your details and opening hours up to date so nearby customers know when and where to find you." : "Your shop will appear in public search once it is approved and active."}</p>{shop.verification_notes && <p className="shop-review-note">Review note: {shop.verification_notes}</p>}</section>}
+      {shop && <section className="auth-card auth-card-wide" aria-labelledby="open-closed-title">
+        <h2 id="open-closed-title">{shop.is_open ? 'Your shop is open' : 'Your shop is closed'}</h2>
+        <p className="muted">{shop.is_open ? 'Customers can order now. Close the shop when you stop for the day, so nobody orders and waits.' : 'Customers can see your shop but cannot order. Open it again when you are ready.'}</p>
+        <form action={setShopOpen}><input type="hidden" name="open" value={shop.is_open ? 'false' : 'true'}/><SubmitButton pendingText="Saving…">{shop.is_open ? 'Close my shop' : 'Open my shop'}</SubmitButton></form>
+      </section>}
+      {shop && <section className="auth-card auth-card-wide share-card" aria-labelledby="share-title">
+        <h2 id="share-title">Share your shop</h2>
+        {qr
+          ? <>
+            <p className="muted">Print this code and stick it in your shop window. Customers scan it with their phone camera and see only your products. You can also send the link on WhatsApp.</p>
+            <div className="share-qr" role="img" aria-label={`QR code that opens ${shop.name} on SpazaLink`} dangerouslySetInnerHTML={{ __html: qr }}/>
+            <p className="muted-small share-link">{link}</p>
+            <a className="button button-primary" href={whatsappShareHref(shop.name, link)} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>
+          </>
+          : <p className="muted">Your share link and QR code appear here once your shop is approved and active.</p>}
+      </section>}
       {shopPhotoUrl && <figure className="seller-shop-photo-wrap"><Image className="seller-shop-photo" src={shopPhotoUrl} alt={shop?.name ? `${shop.name} shop` : "Shop photo"} width={960} height={480} unoptimized/><figcaption>Current shop photo</figcaption></figure>}
       <section className="auth-card auth-card-wide shop-editor">
         <form action={saveShop} className="form-stack shop-form" encType="multipart/form-data">
